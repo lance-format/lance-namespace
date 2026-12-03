@@ -19,5 +19,12 @@ reqwest = { version = "^0.12", default-features = false, features = [
     "charset",
     "gzip",
     "http2",
-    "stream",
-    "rustls-tls-native-roots"] }
+    "stream"] }
+
+[features]
+default = ["rustls-tls-native-roots"]
+# rustls with the `ring` crypto provider and the platform's root certificates.
+rustls-tls-native-roots = ["reqwest/rustls-tls-native-roots"]
+# rustls with the platform's root certificates, using the process-wide default
+# `rustls::crypto::CryptoProvider`, which the application must install.
+rustls-tls-native-roots-no-provider = ["reqwest/rustls-tls-native-roots-no-provider"]
