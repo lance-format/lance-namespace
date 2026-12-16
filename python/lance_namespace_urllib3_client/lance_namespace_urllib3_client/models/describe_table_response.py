@@ -33,6 +33,7 @@ class DescribeTableResponse(BaseModel):
     table: Optional[StrictStr] = Field(default=None, description="Table name. Only populated when `load_detailed_metadata` is true. ")
     namespace: Optional[List[StrictStr]] = Field(default=None, description="The namespace identifier as a list of parts. Only populated when `load_detailed_metadata` is true. ")
     version: Optional[Annotated[int, Field(strict=True, ge=0)]] = Field(default=None, description="Table version number. Only populated when `load_detailed_metadata` is true. ")
+    e_tag: Optional[StrictStr] = Field(default=None, description="Optional opaque ETag of the final committed manifest object for the resolved version (from `version`, `tag`, or `branch`) as reported by the underlying object store, including any quotes. Not the HTTP ETag of this response, and not assumed equal to a client-supplied or staging `TableVersion.e_tag`.  Independent of `load_detailed_metadata`: implementations may populate this field without opening the dataset when they already track the final manifest object's ETag (including when `load_detailed_metadata` is false or omitted).  Implementations MUST omit this field when the value is unavailable or not guaranteed to match the final committed manifest object on storage (including when `is_only_declared` is true), so callers fall back to storage-level validation. Note that full manifest identity validation also depends on `branch`, `version`, and manifest naming scheme (`V1`/`V2`). ")
     location: Optional[StrictStr] = Field(default=None, description="Table storage location (e.g., S3/GCS path). ")
     table_uri: Optional[StrictStr] = Field(default=None, description="Table URI. Unlike location, this field must be a complete and valid URI. Only returned when `with_table_uri` is true. ")
     var_schema: Optional[JsonArrowSchema] = Field(default=None, description="Table schema in JSON Arrow format. Only populated when `load_detailed_metadata` is true. ", alias="schema")
@@ -42,7 +43,7 @@ class DescribeTableResponse(BaseModel):
     properties: Optional[Dict[str, StrictStr]] = Field(default=None, description="Properties stored on the table, if supported by the server. This records the information managed by the namespace. If the server does not support table properties, it should return null for this field. If table properties are supported, but none are set, it should return an empty object.")
     managed_versioning: Optional[StrictBool] = Field(default=None, description="When true, the caller should use namespace table version operations (CreateTableVersion, BatchCreateTableVersions, DescribeTableVersion, ListTableVersions, BatchDeleteTableVersions) to manage table versions instead of relying on Lance's native version management. ")
     is_only_declared: Optional[StrictBool] = Field(default=None, description="When true, indicates that the table has been declared in the namespace but not yet created on storage. This means the table exists in the namespace but has no data files on the underlying storage. When false, the table has storage components (data and metadata files). When null, the implementation did not check whether the table is only declared. Clients should treat an omitted value as null. Implementations should populate this field when `check_declared` is true or another option such as `load_detailed_metadata` requires checking declared-only table state. Operations like describe_table with load_detailed_metadata=true may fail for declared-only tables. ")
-    __properties: ClassVar[List[str]] = ["context", "table", "namespace", "version", "location", "table_uri", "schema", "storage_options", "stats", "metadata", "properties", "managed_versioning", "is_only_declared"]
+    __properties: ClassVar[List[str]] = ["context", "table", "namespace", "version", "e_tag", "location", "table_uri", "schema", "storage_options", "stats", "metadata", "properties", "managed_versioning", "is_only_declared"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -105,6 +106,7 @@ class DescribeTableResponse(BaseModel):
             "table": obj.get("table"),
             "namespace": obj.get("namespace"),
             "version": obj.get("version"),
+            "e_tag": obj.get("e_tag"),
             "location": obj.get("location"),
             "table_uri": obj.get("table_uri"),
             "schema": JsonArrowSchema.from_dict(obj["schema"]) if obj.get("schema") is not None else None,

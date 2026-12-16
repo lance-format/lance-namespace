@@ -80,6 +80,29 @@ export interface DescribeTableResponse {
      */
     version?: number;
     /**
+     * Optional opaque ETag of the final committed manifest object for the
+     * resolved version (from `version`, `tag`, or `branch`) as reported by
+     * the underlying object store, including any quotes. Not the HTTP ETag
+     * of this response, and not assumed equal to a client-supplied or
+     * staging `TableVersion.e_tag`.
+     * 
+     * Independent of `load_detailed_metadata`: implementations may populate
+     * this field without opening the dataset when they already track the
+     * final manifest object's ETag (including when `load_detailed_metadata`
+     * is false or omitted).
+     * 
+     * Implementations MUST omit this field when the value is unavailable or
+     * not guaranteed to match the final committed manifest object on
+     * storage (including when `is_only_declared` is true), so callers fall
+     * back to storage-level validation. Note that full manifest identity
+     * validation also depends on `branch`, `version`, and manifest naming
+     * scheme (`V1`/`V2`).
+     * 
+     * @type {string}
+     * @memberof DescribeTableResponse
+     */
+    e_tag?: string;
+    /**
      * Table storage location (e.g., S3/GCS path).
      * 
      * @type {string}
@@ -185,6 +208,7 @@ export function DescribeTableResponseFromJSONTyped(json: any, ignoreDiscriminato
         'table': json['table'] == null ? undefined : json['table'],
         'namespace': json['namespace'] == null ? undefined : json['namespace'],
         'version': json['version'] == null ? undefined : json['version'],
+        'e_tag': json['e_tag'] == null ? undefined : json['e_tag'],
         'location': json['location'] == null ? undefined : json['location'],
         'table_uri': json['table_uri'] == null ? undefined : json['table_uri'],
         'schema': json['schema'] == null ? undefined : JsonArrowSchemaFromJSON(json['schema']),
@@ -212,6 +236,7 @@ export function DescribeTableResponseToJSONTyped(value?: DescribeTableResponse |
         'table': value['table'],
         'namespace': value['namespace'],
         'version': value['version'],
+        'e_tag': value['e_tag'],
         'location': value['location'],
         'table_uri': value['table_uri'],
         'schema': JsonArrowSchemaToJSON(value['schema']),

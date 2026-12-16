@@ -40,6 +40,8 @@ public class DescribeTableResponse {
 
   private Long version;
 
+  private String eTag;
+
   private String location;
 
   private String tableUri;
@@ -177,6 +179,39 @@ public class DescribeTableResponse {
 
   public void setVersion(Long version) {
     this.version = version;
+  }
+
+  public DescribeTableResponse eTag(String eTag) {
+    this.eTag = eTag;
+    return this;
+  }
+
+  /**
+   * Optional opaque ETag of the final committed manifest object for the resolved version (from
+   * `version`, `tag`, or `branch`) as reported by the underlying object store, including any
+   * quotes. Not the HTTP ETag of this response, and not assumed equal to a client-supplied or
+   * staging `TableVersion.e_tag`. Independent of `load_detailed_metadata`: implementations may
+   * populate this field without opening the dataset when they already track the final manifest
+   * object's ETag (including when `load_detailed_metadata` is false or omitted). Implementations
+   * MUST omit this field when the value is unavailable or not guaranteed to match the final
+   * committed manifest object on storage (including when `is_only_declared` is true), so callers
+   * fall back to storage-level validation. Note that full manifest identity validation also depends
+   * on `branch`, `version`, and manifest naming scheme (`V1`/`V2`).
+   *
+   * @return eTag
+   */
+  @Schema(
+      name = "e_tag",
+      description =
+          "Optional opaque ETag of the final committed manifest object for the resolved version (from `version`, `tag`, or `branch`) as reported by the underlying object store, including any quotes. Not the HTTP ETag of this response, and not assumed equal to a client-supplied or staging `TableVersion.e_tag`.  Independent of `load_detailed_metadata`: implementations may populate this field without opening the dataset when they already track the final manifest object's ETag (including when `load_detailed_metadata` is false or omitted).  Implementations MUST omit this field when the value is unavailable or not guaranteed to match the final committed manifest object on storage (including when `is_only_declared` is true), so callers fall back to storage-level validation. Note that full manifest identity validation also depends on `branch`, `version`, and manifest naming scheme (`V1`/`V2`). ",
+      requiredMode = Schema.RequiredMode.NOT_REQUIRED)
+  @JsonProperty("e_tag")
+  public String geteTag() {
+    return eTag;
+  }
+
+  public void seteTag(String eTag) {
+    this.eTag = eTag;
   }
 
   public DescribeTableResponse location(String location) {
@@ -451,6 +486,7 @@ public class DescribeTableResponse {
         && Objects.equals(this.table, describeTableResponse.table)
         && Objects.equals(this.namespace, describeTableResponse.namespace)
         && Objects.equals(this.version, describeTableResponse.version)
+        && Objects.equals(this.eTag, describeTableResponse.eTag)
         && Objects.equals(this.location, describeTableResponse.location)
         && Objects.equals(this.tableUri, describeTableResponse.tableUri)
         && Objects.equals(this.schema, describeTableResponse.schema)
@@ -469,6 +505,7 @@ public class DescribeTableResponse {
         table,
         namespace,
         version,
+        eTag,
         location,
         tableUri,
         schema,
@@ -488,6 +525,7 @@ public class DescribeTableResponse {
     sb.append("    table: ").append(toIndentedString(table)).append("\n");
     sb.append("    namespace: ").append(toIndentedString(namespace)).append("\n");
     sb.append("    version: ").append(toIndentedString(version)).append("\n");
+    sb.append("    eTag: ").append(toIndentedString(eTag)).append("\n");
     sb.append("    location: ").append(toIndentedString(location)).append("\n");
     sb.append("    tableUri: ").append(toIndentedString(tableUri)).append("\n");
     sb.append("    schema: ").append(toIndentedString(schema)).append("\n");
