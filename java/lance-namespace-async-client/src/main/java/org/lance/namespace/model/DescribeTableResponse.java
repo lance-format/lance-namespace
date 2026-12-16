@@ -32,6 +32,7 @@ import java.util.StringJoiner;
   DescribeTableResponse.JSON_PROPERTY_TABLE,
   DescribeTableResponse.JSON_PROPERTY_NAMESPACE,
   DescribeTableResponse.JSON_PROPERTY_VERSION,
+  DescribeTableResponse.JSON_PROPERTY_E_TAG,
   DescribeTableResponse.JSON_PROPERTY_LOCATION,
   DescribeTableResponse.JSON_PROPERTY_TABLE_URI,
   DescribeTableResponse.JSON_PROPERTY_SCHEMA,
@@ -57,6 +58,9 @@ public class DescribeTableResponse {
 
   public static final String JSON_PROPERTY_VERSION = "version";
   @javax.annotation.Nullable private Long version;
+
+  public static final String JSON_PROPERTY_E_TAG = "e_tag";
+  @javax.annotation.Nullable private String eTag;
 
   public static final String JSON_PROPERTY_LOCATION = "location";
   @javax.annotation.Nullable private String location;
@@ -205,6 +209,40 @@ public class DescribeTableResponse {
   @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
   public void setVersion(@javax.annotation.Nullable Long version) {
     this.version = version;
+  }
+
+  public DescribeTableResponse eTag(@javax.annotation.Nullable String eTag) {
+    this.eTag = eTag;
+    return this;
+  }
+
+  /**
+   * Optional opaque ETag of the final committed manifest object for the resolved version (from
+   * &#x60;version&#x60;, &#x60;tag&#x60;, or &#x60;branch&#x60;) as reported by the underlying
+   * object store, including any quotes. Not the HTTP ETag of this response, and not assumed equal
+   * to a client-supplied or staging &#x60;TableVersion.e_tag&#x60;. Independent of
+   * &#x60;load_detailed_metadata&#x60;: implementations may populate this field without opening the
+   * dataset when they already track the final manifest object&#39;s ETag (including when
+   * &#x60;load_detailed_metadata&#x60; is false or omitted). Implementations MUST omit this field
+   * when the value is unavailable or not guaranteed to match the final committed manifest object on
+   * storage (including when &#x60;is_only_declared&#x60; is true), so callers fall back to
+   * storage-level validation. Note that full manifest identity validation also depends on
+   * &#x60;branch&#x60;, &#x60;version&#x60;, and manifest naming scheme
+   * (&#x60;V1&#x60;/&#x60;V2&#x60;).
+   *
+   * @return eTag
+   */
+  @javax.annotation.Nullable
+  @JsonProperty(JSON_PROPERTY_E_TAG)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public String geteTag() {
+    return eTag;
+  }
+
+  @JsonProperty(JSON_PROPERTY_E_TAG)
+  @JsonInclude(value = JsonInclude.Include.USE_DEFAULTS)
+  public void seteTag(@javax.annotation.Nullable String eTag) {
+    this.eTag = eTag;
   }
 
   public DescribeTableResponse location(@javax.annotation.Nullable String location) {
@@ -475,6 +513,7 @@ public class DescribeTableResponse {
         && Objects.equals(this.table, describeTableResponse.table)
         && Objects.equals(this.namespace, describeTableResponse.namespace)
         && Objects.equals(this.version, describeTableResponse.version)
+        && Objects.equals(this.eTag, describeTableResponse.eTag)
         && Objects.equals(this.location, describeTableResponse.location)
         && Objects.equals(this.tableUri, describeTableResponse.tableUri)
         && Objects.equals(this.schema, describeTableResponse.schema)
@@ -493,6 +532,7 @@ public class DescribeTableResponse {
         table,
         namespace,
         version,
+        eTag,
         location,
         tableUri,
         schema,
@@ -512,6 +552,7 @@ public class DescribeTableResponse {
     sb.append("    table: ").append(toIndentedString(table)).append("\n");
     sb.append("    namespace: ").append(toIndentedString(namespace)).append("\n");
     sb.append("    version: ").append(toIndentedString(version)).append("\n");
+    sb.append("    eTag: ").append(toIndentedString(eTag)).append("\n");
     sb.append("    location: ").append(toIndentedString(location)).append("\n");
     sb.append("    tableUri: ").append(toIndentedString(tableUri)).append("\n");
     sb.append("    schema: ").append(toIndentedString(schema)).append("\n");
@@ -612,6 +653,14 @@ public class DescribeTableResponse {
           String.format(
               "%sversion%s=%s",
               prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(getVersion()))));
+    }
+
+    // add `e_tag` to the URL query string
+    if (geteTag() != null) {
+      joiner.add(
+          String.format(
+              "%se_tag%s=%s",
+              prefix, suffix, ApiClient.urlEncode(ApiClient.valueToString(geteTag()))));
     }
 
     // add `location` to the URL query string

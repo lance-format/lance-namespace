@@ -43,6 +43,7 @@ class TestDescribeTableResponse(unittest.TestCase):
                     ''
                     ],
                 version = 0,
+                e_tag = '',
                 location = '',
                 table_uri = '',
                 var_schema = lance_namespace_urllib3_client.models.json_arrow_schema.JsonArrowSchema(

@@ -25,6 +25,9 @@ pub struct DescribeTableResponse {
     /// Table version number. Only populated when `load_detailed_metadata` is true. 
     #[serde(rename = "version", skip_serializing_if = "Option::is_none")]
     pub version: Option<i64>,
+    /// Optional opaque ETag of the final committed manifest object for the resolved version (from `version`, `tag`, or `branch`) as reported by the underlying object store, including any quotes. Not the HTTP ETag of this response, and not assumed equal to a client-supplied or staging `TableVersion.e_tag`.  Independent of `load_detailed_metadata`: implementations may populate this field without opening the dataset when they already track the final manifest object's ETag (including when `load_detailed_metadata` is false or omitted).  Implementations MUST omit this field when the value is unavailable or not guaranteed to match the final committed manifest object on storage (including when `is_only_declared` is true), so callers fall back to storage-level validation. Note that full manifest identity validation also depends on `branch`, `version`, and manifest naming scheme (`V1`/`V2`). 
+    #[serde(rename = "e_tag", skip_serializing_if = "Option::is_none")]
+    pub e_tag: Option<String>,
     /// Table storage location (e.g., S3/GCS path). 
     #[serde(rename = "location", skip_serializing_if = "Option::is_none")]
     pub location: Option<String>,
@@ -61,6 +64,7 @@ impl DescribeTableResponse {
             table: None,
             namespace: None,
             version: None,
+            e_tag: None,
             location: None,
             table_uri: None,
             schema: None,

@@ -4196,6 +4196,7 @@ components:
         - namespace
         - namespace
         location: location
+        e_tag: e_tag
         table: table
         properties:
           owner: Ralph
@@ -4241,6 +4242,26 @@ components:
           format: int64
           minimum: 0
           type: integer
+        e_tag:
+          description: |
+            Optional opaque ETag of the final committed manifest object for the
+            resolved version (from `version`, `tag`, or `branch`) as reported by
+            the underlying object store, including any quotes. Not the HTTP ETag
+            of this response, and not assumed equal to a client-supplied or
+            staging `TableVersion.e_tag`.
+
+            Independent of `load_detailed_metadata`: implementations may populate
+            this field without opening the dataset when they already track the
+            final manifest object's ETag (including when `load_detailed_metadata`
+            is false or omitted).
+
+            Implementations MUST omit this field when the value is unavailable or
+            not guaranteed to match the final committed manifest object on
+            storage (including when `is_only_declared` is true), so callers fall
+            back to storage-level validation. Note that full manifest identity
+            validation also depends on `branch`, `version`, and manifest naming
+            scheme (`V1`/`V2`).
+          type: string
         location:
           description: |
             Table storage location (e.g., S3/GCS path).
